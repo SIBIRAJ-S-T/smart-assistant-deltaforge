@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Assistant</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #50E3C2;
+            --background-color: #F8F9FA;
+            --card-background: #FFFFFF;
+            --text-color: #333333;
+            --border-color: #E0E0E0;
+            --shadow-light: rgba(0, 0, 0, 0.05);
+            --shadow-medium: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            flex-grow: 1;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 4px var(--shadow-medium);
+        }
+
+        header h1 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .upload-section {
+            background-color: var(--card-background);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px var(--shadow-light);
+            text-align: center;
+        }
+
+        .drop-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 40px 20px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #666;
+            transition: border-color 0.3s ease;
+        }
+
+        .drop-area.highlight {
+            border-color: var(--primary-color);
+            background-color: #F0F7FF;
+        }
+
+        .drop-area p {
+            margin: 0;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        textarea#documentContent {
+            width: 100%;
+            min-height: 200px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1em;
+            margin-top: 20px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .nav-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-background);
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 10px var(--shadow-light);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 150px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px var(--shadow-medium);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: #777;
+            font-size: 0.9em;
+            margin-bottom: 0;
+        }
+
+        .icon {
+            font-size: 3em;
+            color: var(--secondary-color);
+        }
+
+        .section {
+            background-color: var(--card-background);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px var(--shadow-light);
+            display: none; /* Hidden by default */
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: #3A7CD0; /* Darker shade */
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-area {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #F0F7FF;
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            min-height: 100px;
+            font-size: 1em;
+            white-space: pre-wrap; /* Preserve whitespace and line breaks */
+            word-wrap: break-word; /* Break long words */
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid var(--primary-color); /* Blue */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none; /* Hidden by default */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quiz-option {
+            margin-bottom: 10px;
+        }
+
+        .quiz-option label {
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .quiz-option input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .quiz-results {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #E6FFF6; /* Light green */
+            border: 1px solid #28A745; /* Green */
+            border-radius: 8px;
+        }
+
+        .quiz-results p {
+            margin-bottom: 10px;
+        }
+
+        .quiz-results .correct-answer {
+            color: #28A745;
+            font-weight: 600;
+        }
+
+        .quiz-results .incorrect-answer {
+            color: #DC3545;
+            font-weight: 600;
+        }
+        .quiz-results .your-answer {
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: #777;
+            font-size: 0.9em;
+            background-color: #f0f0f0;
+        }
+    </style>
+    <!-- PDF.js library for PDF parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <!-- Mammoth.js library for DOCX parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth.js/1.4.15/mammoth.browser.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Smart Campus Assistant</h1>
+    </header>
+
+    <div class="container">
+        <section class="upload-section">
+            <h2>Upload or Paste Your Course Materials</h2>
+            <div class="drop-area" id="dropArea">
+                <p>Drag & Drop Documents Here (PDF, DOCX, TXT, HTML, MD) or Click to Select (Max 2MB)</p>
+                <input type="file" id="fileInput" class="file-input" accept=".txt,.html,.md,.pdf,.docx">
+            </div>
+            <p style="margin-top: 20px; color: #555;">Or paste your document content directly:</p>
+            <textarea id="documentContent" placeholder="Paste your lecture notes, document text, or PDF content here..."></textarea>
+            <p id="fileUploadStatus" style="margin-top: 10px; font-style: italic; color: #888;"></p>
+        </section>
+
+        <section class="nav-cards">
+            <div class="card" id="qnaCard">
+                <span class="icon">❓</span>
+                <h3>Ask Questions</h3>
+                <p>Get answers from your uploaded materials instantly.</p>
+            </div>
+            <div class="card" id="summarizeCard">
+                <span class="icon">📝</span>
+                <h3>Summarize Documents</h3>
+                <p>Quickly get a concise summary of long texts.</p>
+            </div>
+            <div class="card" id="quizCard">
+                <span class="icon">🧠</span>
+                <h3>Generate Quizzes</h3>
+                <p>Create practice quizzes to test your knowledge.</p>
+            </div>
+        </section>
+
+        <section id="qnaSection" class="section">
+            <h2>Natural Language Q&A</h2>
+            <div class="form-group">
+                <label for="qnaQuestion">Your Question:</label>
+                <input type="text" id="qnaQuestion" placeholder="E.g., What are the main principles of quantum mechanics?">
+            </div>
+            <button id="askQnaBtn">Ask Question</button>
+            <div class="loading-spinner" id="qnaSpinner"></div>
+            <div class="result-area" id="qnaResult">
+                Answer will appear here.
+            </div>
+        </section>
+
+        <section id="summarizeSection" class="section">
+            <h2>Summarize Document</h2>
+            <p>Click the button below to get a summary of your uploaded materials.</p>
+            <button id="summarizeBtn">Summarize</button>
+            <div class="loading-spinner" id="summarizeSpinner"></div>
+            <div class="result-area" id="summarizeResult">
+                Summary will appear here.
+            </div>
+        </section>
+
+        <section id="quizSection" class="section">
+            <h2>Generate Practice Quiz</h2>
+            <p>Click the button to generate a multiple-choice quiz based on your materials.</p>
+            <button id="generateQuizBtn">Generate Quiz</button>
+            <div class="loading-spinner" id="quizSpinner"></div>
+            <div id="quizGenerationAndSubmission">
+                <div class="result-area" id="quizGeneratedArea">
+                    <p id="quizInstructionsDefaultText">Quiz questions will appear here.</p> <!-- Added ID -->
+                    <div id="quizQuestions"></div>
+                </div>
+                <button id="submitQuizBtn" style="display: none; margin-top: 20px;">Submit Quiz</button>
+            </div>
+            <div class="quiz-results" id="quizResults" style="display: none;">
+                <h3>Quiz Results</h3>
+                <p>Score: <span id="quizScore">0</span></p>
+                <div id="quizDetailedResults"></div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 Smart Campus Assistant. Powered by Gemini AI.</p>
+    </footer>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+        // IMPORTANT: Replace 'YOUR_GEMINI_API_KEY' with your actual Gemini API Key.
+        // For production applications, never expose API keys directly in client-side code.
+        // Consider using a backend proxy to securely call the AI API.
+        const API_KEY = 'AIzaSyDw1Gq0i2PDzPyzUf05Gg62O0zAyD9wzi8'; 
+        const ai = new GoogleGenerativeAI(API_KEY);
+        const model = ai.getGenerativeModel({ model: "gemini-2.5-flash" });
+
+        let uploadedDocumentContent = "";
+
+        // UI Element References
+        const documentContentTextarea = document.getElementById('documentContent');
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileUploadStatus = document.getElementById('fileUploadStatus');
+
+        const qnaCard = document.getElementById('qnaCard'); // Reference to the Q&A card
+        const summarizeCard = document.getElementById('summarizeCard'); // Reference to the Summarize card
+        const quizCard = document.getElementById('quizCard'); // Reference to the Quiz card
+
+        const qnaSection = document.getElementById('qnaSection');
+        const qnaQuestionInput = document.getElementById('qnaQuestion');
+        const askQnaBtn = document.getElementById('askQnaBtn');
+        const qnaSpinner = document.getElementById('qnaSpinner');
+        const qnaResultDiv = document.getElementById('qnaResult');
+
+        const summarizeSection = document.getElementById('summarizeSection');
+        const summarizeBtn = document.getElementById('summarizeBtn');
+        const summarizeSpinner = document.getElementById('summarizeSpinner');
+        const summarizeResultDiv = document.getElementById('summarizeResult');
+
+        const quizSection = document.getElementById('quizSection');
+        const generateQuizBtn = document.getElementById('generateQuizBtn');
+        const quizSpinner = document.getElementById('quizSpinner');
+        const quizGenerationAndSubmission = document.getElementById('quizGenerationAndSubmission');
+        const quizGeneratedArea = document.getElementById('quizGeneratedArea'); // This is the blue box
+        const quizInstructionsDefaultText = document.getElementById('quizInstructionsDefaultText'); // Added reference
+        const quizQuestionsDiv = document.getElementById('quizQuestions'); // This is the div inside the blue box
+        const submitQuizBtn = document.getElementById('submitQuizBtn');
+        const quizResultsDiv = document.getElementById('quizResults');
+        const quizScoreSpan = document.getElementById('quizScore');
+        const quizDetailedResultsDiv = document.getElementById('quizDetailedResults');
+
+        let generatedQuiz = []; // Stores the parsed quiz questions and correct answers
+
+        // Configure PDF.js worker
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        }
+
+        // Event Listeners for file upload/paste
+        documentContentTextarea.addEventListener('input', (event) => {
+            uploadedDocumentContent = event.target.value;
+            fileUploadStatus.textContent = uploadedDocumentContent.length > 0 ? "Content pasted successfully." : "";
+            updateButtonStates();
+        });
+
+        dropArea.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            dropArea.classList.add('highlight');
+        });
+
+        dropArea.addEventListener('dragleave', (event) => {
+            dropArea.classList.remove('highlight');
+        });
+
+        dropArea.addEventListener('drop', (event) => {
+            event.preventDefault();
+            dropArea.classList.remove('highlight');
+            const files = event.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        dropArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (event) => {
+            handleFiles(event.target.files);
+        });
+
+        const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+
+        async function handleFiles(files) {
+            if (files.length === 0) {
+                fileUploadStatus.textContent = "No file selected.";
+                return;
+            }
+            const file = files[0];
+
+            if (file.size > MAX_FILE_SIZE_BYTES) {
+                fileUploadStatus.textContent = `File "${file.name}" (${(file.size / (1024 * 1024)).toFixed(2)} MB) exceeds the maximum allowed size of 2MB.`;
+                uploadedDocumentContent = "";
+                documentContentTextarea.value = "";
+                updateButtonStates();
+                return;
+            }
+
+            fileUploadStatus.textContent = `Processing "${file.name}"...`;
+            uploadedDocumentContent = ""; // Clear content before new processing
+            documentContentTextarea.value = ""; // Clear textarea
+
+            try {
+                if (file.type === 'application/pdf') {
+                    await readPdf(file);
+                } else if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                    await readDocx(file);
+                } else if (file.type.startsWith('text/') || file.name.endsWith('.md') || file.name.endsWith('.html')) {
+                    await readText(file);
+                } else {
+                    fileUploadStatus.textContent = `Unsupported file type for "${file.name}". Please upload PDF, DOCX, TXT, HTML, or MD.`;
+                }
+            } catch (error) {
+                console.error("File processing error:", error);
+                fileUploadStatus.textContent = `Error processing "${file.name}": ${error.message}`;
+                uploadedDocumentContent = "";
+                documentContentTextarea.value = "";
+            } finally {
+                if (uploadedDocumentContent.length > 0) {
+                    fileUploadStatus.textContent = `File "${file.name}" loaded successfully.`;
+                }
+                updateButtonStates();
+            }
+        }
+
+        async function readText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    uploadedDocumentContent = e.target.result;
+                    documentContentTextarea.value = uploadedDocumentContent;
+                    resolve();
+                };
+                reader.onerror = reject;
+                reader.readAsText(file);
+            });
+        }
+
+        async function readPdf(file) {
+            if (typeof pdfjsLib === 'undefined') {
+                throw new Error("PDF.js library not loaded. Cannot process PDF files.");
+            }
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const pdfData = new Uint8Array(e.target.result);
+                    try {
+                        const pdf = await pdfjsLib.getDocument({ data: pdfData }).promise;
+                        let textContent = '';
+                        for (let i = 1; i <= pdf.numPages; i++) {
+                            const page = await pdf.getPage(i);
+                            const textLayer = await page.getTextContent();
+                            textContent += textLayer.items.map(item => item.str).join(' ');
+                            textContent += '\n\n'; // Add some separation between pages
+                        }
+                        uploadedDocumentContent = textContent.trim();
+                        documentContentTextarea.value = uploadedDocumentContent;
+                        resolve();
+                    } catch (error) {
+                        reject(new Error(`Failed to parse PDF: ${error.message}`));
+                    }
+                };
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        async function readDocx(file) {
+            if (typeof mammoth === 'undefined') {
+                throw new Error("Mammoth.js library not loaded. Cannot process DOCX files.");
+            }
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const arrayBuffer = e.target.result;
+                    try {
+                        const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+                        uploadedDocumentContent = result.value; // The raw text
+                        documentContentTextarea.value = uploadedDocumentContent;
+                        resolve();
+                    } catch (error) {
+                        reject(new Error(`Failed to parse DOCX: ${error.message}`));
+                    }
+                };
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+
+        function updateButtonStates() {
+            const hasContent = uploadedDocumentContent.trim().length > 0;
+            askQnaBtn.disabled = !hasContent;
+            summarizeBtn.disabled = !hasContent;
+            generateQuizBtn.disabled = !hasContent;
+        }
+
+        // Initialize button states
+        updateButtonStates();
+
+        // UI Navigation Function
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            // Reset results when navigating
+            qnaResultDiv.innerHTML = "Answer will appear here.";
+            summarizeResultDiv.innerHTML = "Summary will appear here.";
+            
+            // Quiz specific reset
+            quizQuestionsDiv.innerHTML = ""; // Clear quiz questions
+            quizInstructionsDefaultText.style.display = 'block'; // Show default text
+            quizGenerationAndSubmission.style.display = 'block'; // Ensure quiz generation area is visible
+            quizResultsDiv.style.display = 'none'; // Hide quiz results
+            submitQuizBtn.style.display = 'none'; // Hide submit button
+            generatedQuiz = []; // Clear stored quiz data
+        }
+
+        // Add event listeners for the navigation cards
+        qnaCard.addEventListener('click', () => showSection('qnaSection'));
+        summarizeCard.addEventListener('click', () => showSection('summarizeSection'));
+        quizCard.addEventListener('click', () => showSection('quizSection'));
+
+
+        // AI API Functions
+        async function callGemini(promptPrefix, spinner, resultDiv, type) {
+            if (API_KEY === 'YOUR_GEMINI_API_KEY' || uploadedDocumentContent.trim() === "") {
+                alert("Please replace 'YOUR_GEMINI_API_KEY' in the script with your actual API key and ensure you've uploaded or pasted course materials.");
+                return;
+            }
+
+            spinner.style.display = 'block';
+            
+            // Specific visibility and clearing for quiz section
+            if (type === 'quiz') {
+                quizQuestionsDiv.innerHTML = ''; // Clear existing questions, not the whole result area
+                quizInstructionsDefaultText.style.display = 'none'; // Hide default text
+                quizGenerationAndSubmission.style.display = 'block';
+                submitQuizBtn.style.display = 'none';
+                quizResultsDiv.style.display = 'none';
+            } else {
+                resultDiv.innerHTML = ''; // Clear previous results for other types
+            }
+
+            try {
+                const fullPrompt = promptPrefix + uploadedDocumentContent;
+                const result = await model.generateContent(fullPrompt);
+                const response = result.response;
+                const text = response.text();
+
+                if (type === 'quiz') {
+                    displayQuiz(text);
+                } else {
+                    resultDiv.innerHTML = text;
+                }
+
+            } catch (error) {
+                console.error("Gemini API error:", error);
+                if (type === 'quiz') {
+                    quizQuestionsDiv.innerHTML = `<p style="color: red;">Error: Failed to get quiz from AI. Please check your API key and network connection. Details: ${error.message}</p>`;
+                    quizInstructionsDefaultText.style.display = 'block'; // Show default text on error
+                } else {
+                    resultDiv.innerHTML = `<p style="color: red;">Error: Failed to get response from AI. Please check your API key and network connection. Details: ${error.message}</p>`;
+                }
+            } finally {
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Q&A
+        askQnaBtn.addEventListener('click', () => {
+            const question = qnaQuestionInput.value.trim();
+            if (question === "") {
+                alert("Please enter a question.");
+                return;
+            }
+            const prompt = `Based on the following material: \n\n${uploadedDocumentContent}\n\nAnswer this question thoroughly and accurately in neat structure and dont use bold letters: ${question}\n\n`;
+            callGemini(prompt, qnaSpinner, qnaResultDiv, 'qna');
+        });
+
+        // Summarize
+        summarizeBtn.addEventListener('click', () => {
+            const prompt = `Summarize the following document concisely and comprehensively, focusing on key points and main ideas and dont use bold letters and give it in a structed way not just paragraphs:\n\n`;
+            callGemini(prompt, summarizeSpinner, summarizeResultDiv, 'summarize');
+        });
+
+        // Quiz Generation
+        generateQuizBtn.addEventListener('click', () => {
+            // Updated prompt to be very explicit about formatting, including no extra newlines between options
+            const prompt = `Generate a multiple-choice quiz with 5 questions based on the following text. For each question, provide 4 options (A, B, C, D) and clearly indicate the correct answer. The options should immediately follow each other on new lines without extra blank lines in between. Format the output precisely as follows (including the 'Question X:' and 'Correct Answer: X' lines):\n\nQuestion 1: [Your question here]\nA) [Option A]\nB) [Option B]\nC) [Option C]\nD) [Option D]\nCorrect Answer: [Letter, e.g., A]\n\nQuestion 2: [Your question here]\n...\n\nText: \n\n`;
+            callGemini(prompt, quizSpinner, quizGeneratedArea, 'quiz');
+        });
+
+        function displayQuiz(quizText) {
+            quizQuestionsDiv.innerHTML = ''; // Clear previous quiz content
+            generatedQuiz = []; // Reset parsed quiz data
+
+            // Split into individual question blocks
+            const questionBlocks = quizText.split(/(?=Question \d+:)/).filter(block => block.trim() !== '');
+
+            if (questionBlocks.length === 0) {
+                quizQuestionsDiv.innerHTML = "<p style='color:orange;'>Could not generate any quiz questions. The AI might not have produced content in the expected 'Question X:' format.</p>";
+                quizInstructionsDefaultText.style.display = 'block'; // Show default text if no blocks found
+                submitQuizBtn.style.display = 'none';
+                return;
+            }
+
+            questionBlocks.forEach((block, qIndex) => {
+                block = block.trim();
+                const lines = block.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+
+                let questionText = '';
+                const options = {};
+                let correctAnswer = '';
+                let foundQuestion = false;
+                let foundCorrectAnswer = false;
+
+                // Iterate through lines to parse components more robustly
+                for (const line of lines) {
+                    if (line.startsWith('Question') && !foundQuestion) {
+                        const match = line.match(/Question \d+:\s*(.*)/);
+                        if (match && match[1]) {
+                            questionText = match[1].trim();
+                            foundQuestion = true;
+                        }
+                    } else if (line.match(/^[A-D]\)\s*(.*)/)) {
+                        const match = line.match(/^([A-D])\)\s*(.*)/);
+                        if (match && match[1] && match[2]) {
+                            options[match[1]] = match[2].trim();
+                        }
+                    } else if (line.startsWith('Correct Answer:') && !foundCorrectAnswer) {
+                        const match = line.match(/Correct Answer:\s*([A-D])/);
+                        if (match && match[1]) {
+                            correctAnswer = match[1].trim();
+                            foundCorrectAnswer = true;
+                        }
+                    }
+                    // Ignore other lines, e.g., extra newlines between content that don't match option format
+                }
+
+                // Validate parsed components
+                if (questionText && Object.keys(options).length === 4 && correctAnswer) {
+                    generatedQuiz.push({
+                        question: questionText,
+                        options: options,
+                        correctAnswer: correctAnswer,
+                        userAnswer: null
+                    });
+
+                    const currentQuestionIndex = generatedQuiz.length; // Use length for current 1-based index
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'quiz-question';
+                    questionElement.innerHTML = `
+                        <p><strong>Question ${currentQuestionIndex}:</strong> ${questionText}</p>
+                        ${Object.keys(options).map(letter => `
+                            <div class="quiz-option">
+                                <input type="radio" id="q${currentQuestionIndex}${letter}" name="q${currentQuestionIndex}" value="${letter}">
+                                <label for="q${currentQuestionIndex}${letter}">${letter}) ${options[letter]}</label>
+                            </div>
+                        `).join('')}
+                    `;
+                    quizQuestionsDiv.appendChild(questionElement);
+                } else {
+                    console.warn("Failed to fully parse quiz question block due to missing/malformed components:", {
+                        block,
+                        questionText,
+                        options,
+                        correctAnswer
+                    });
+                }
+            });
+
+            if (generatedQuiz.length > 0) {
+                submitQuizBtn.style.display = 'block';
+                quizInstructionsDefaultText.style.display = 'none'; // Hide default text once questions are displayed
+            } else {
+                quizQuestionsDiv.innerHTML = "<p style='color:orange;'>Could not generate a valid quiz with the expected format. Please try again or refine your document content. The AI might not have followed the strict formatting request. (Check console for parsing warnings).</p>";
+                quizInstructionsDefaultText.style.display = 'block'; // Show default text if no quiz was generated
+                submitQuizBtn.style.display = 'none';
+            }
+        }
+
+        submitQuizBtn.addEventListener('click', () => {
+            let score = 0;
+            quizDetailedResultsDiv.innerHTML = '';
+
+            generatedQuiz.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="q${index + 1}"]:checked`);
+                q.userAnswer = selectedOption ? selectedOption.value : null;
+
+                const resultText = document.createElement('p');
+                resultText.innerHTML = `<strong>Question ${index + 1}:</strong> ${q.question}<br>`;
+                resultText.className = 'quiz-question-result';
+
+                if (q.userAnswer === q.correctAnswer) {
+                    score++;
+                    resultText.innerHTML += `<span class="correct-answer">Correct!</span> Your Answer: ${q.userAnswer}) ${q.options[q.userAnswer] || 'N/A'}<br>`;
+                } else {
+                    resultText.innerHTML += `<span class="incorrect-answer">Incorrect.</span> Your Answer: <span class="your-answer">${q.userAnswer ? q.userAnswer + ') ' + (q.options[q.userAnswer] || 'N/A') : 'No answer'}</span><br>`;
+                    resultText.innerHTML += `Correct Answer: <span class="correct-answer">${q.correctAnswer}) ${q.options[q.correctAnswer] || 'N/A'}</span><br>`;
+                }
+                quizDetailedResultsDiv.appendChild(resultText);
+            });
+
+            quizScoreSpan.textContent = `${score} / ${generatedQuiz.length}`;
+            quizResultsDiv.style.display = 'block';
+            quizGenerationAndSubmission.style.display = 'none'; // Hide quiz questions after submission
+        });
+    </script>
+</body>
+</html>
